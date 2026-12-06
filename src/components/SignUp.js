@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import styles from './Signup.module.css';
 import axios from '../api/axios';
 import { NavLink, useLocation } from 'react-router-dom';
-import Select from 'react-select';
-import Flag from 'react-world-flags';
+import { PhoneInput } from 'react-international-phone';
+import 'react-international-phone/style.css';
 import Logo from '../assets/zucoinvoiceapplogo.png';
 import { ToastContainer, toast } from "react-toastify";
 
@@ -13,9 +13,8 @@ function SignUp() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [selectedOption, setSelectedOption] = useState(null);
-   const [loading, setLoading] = useState(false);
-  const [countriesList, setCountriesList] = useState([]);
+  //const [selectedOption, setSelectedOption] = useState('');
+   const [loading, setLoading] = useState(false);  
   const [visible, setVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   
@@ -34,58 +33,58 @@ const location = useLocation();
 
   // ✅ Fetch countries
  
-useEffect(() => {
-  const fetchCountries = async () => {
-    try {
-      const response = await fetch(
-        "https://api.restcountries.com/countries/v5?response_fields=names.common,codes.alpha_2,flag.emoji&limit=100&offset=100",
+// useEffect(() => {
+//   const fetchCountries = async () => {
+//     try {
+//       const response = await fetch(
+//         "https://api.restcountries.com/countries/v5?response_fields=names.common,codes.alpha_2,flag.emoji&limit=100&offset=100",
       
-      { headers: { 'Authorization': 'Bearer rc_live_83c1ee5a25a641a8b00c4e8c0880f1ed' }
-     })
-    ;
+//       { headers: { 'Authorization': 'Bearer rc_live_83c1ee5a25a641a8b00c4e8c0880f1ed' }
+//      })
+//     ;
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch countries: ${response.status}`);
-      }
+//       if (!response.ok) {
+//         throw new Error(`Failed to fetch countries: ${response.status}`);
+//       }
 
-      const data = await response.json();
-      console.log(data);
-      const countryList = data.data.objects
-        .map((country) => ({
-          code: country.codes?.alpha_2 || "",
-          name: country.names?.common || "",
-          dial_code: "",
-          flag: country.flag?.emoji || "",
-        }))
-        .filter((country) => country.code && country.name)
-        .sort((a, b) => a.name.localeCompare(b.name));
+//       const data = await response.json();
+//       console.log(data);
+//       const countryList = data.data.objects
+//         .map((country) => ({
+//           code: country.codes?.alpha_2 || "",
+//           name: country.names?.common || "",
+//           dial_code: "",
+//           flag: country.flag?.emoji || "",
+//         }))
+//         .filter((country) => country.code && country.name)
+//         .sort((a, b) => a.name.localeCompare(b.name));
 
-      setCountriesList(countryList);
-    } catch (error) {
-      console.error("Failed to fetch countries:", error);
-    }
-  };
+//       setCountriesList(countryList);
+//     } catch (error) {
+//       console.error("Failed to fetch countries:", error);
+//     }
+//   };
 
-  fetchCountries();
-}, []);
+//   fetchCountries();
+// }, []);
 
   // ✅ Map options for react-select
- const options = countriesList.map((country) => ({
-  value: country.dial_code,
-  label: (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-      <Flag code={country.code} style={{ width: 50, borderRadius: "3px" }} />
-      <span>{country.name}</span>
-      <span style={{ marginLeft: "auto", fontWeight: "bold" }}>
-        {country.dial_code}
-      </span>
-    </div>
-  ),
-  icon: (
-    <Flag code={country.code} style={{ width: 30, borderRadius: "3px" }} />
-  ), // used for selectedValue
-  searchLabel: `${country.name} ${country.dial_code}`,
-}));
+//  const options = countriesList.map((country) => ({
+//   value: country.dial_code,
+//   label: (
+//     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+//       <Flag code={country.code} style={{ width: 50, borderRadius: "3px" }} />
+//       <span>{country.name}</span>
+//       <span style={{ marginLeft: "auto", fontWeight: "bold" }}>
+//         {country.dial_code}
+//       </span>
+//     </div>
+//   ),
+//   icon: (
+//     <Flag code={country.code} style={{ width: 30, borderRadius: "3px" }} />
+//   ), // used for selectedValue
+//   searchLabel: `${country.name} ${country.dial_code}`,
+// }));
 
 
   const REGISTER_URL = '/api/Auth/AddUser';
@@ -93,20 +92,20 @@ useEffect(() => {
   const handleSignIn = async (e) => {
     e.preventDefault();
      setLoading(true);
-    if (!selectedOption) {
-      alert('Please select your country code');
-      return;
-    }
+    // if (!selectedOption) {
+    //   alert('Please select your country code');
+    //   return;
+    // }
 
-    const phone = phoneNumber.startsWith('0')
-      ? phoneNumber.slice(1)
-      : phoneNumber;
-    const fullPhone = `${selectedOption.value}${phone}`;
+    // const phone = phoneNumber.startsWith('0')
+    //   ? phoneNumber.slice(1)
+    //   : phoneNumber;
+    // const fullPhone = `${selectedOption.value}${phone}`;
 
     try {
       const response = await axios.post(REGISTER_URL, {
         email: username,
-        phonenumber: fullPhone,
+        phonenumber: phoneNumber,
         password,
         confirmPassword,
       });
@@ -155,82 +154,17 @@ useEffect(() => {
 
         <label className={styles.label}>Phone Number</label>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent:'space-between' }}>
-         <Select
-  options={options}
-  value={selectedOption}
-  onChange={setSelectedOption}
-  placeholder=" "
-  isSearchable={true}
-  filterOption={(option, input) =>
-    option.data.searchLabel.toLowerCase().includes(input.toLowerCase())
-  }
-  styles={{
-    container: (base) => ({
-      ...base,
-      width: "60px",                 // SMALL compact width
-    }),
-    control: (base) => ({
-      ...base,
-      minHeight: "45px",
-      borderRadius: "8px",
-      borderColor: "#ccc",
-      paddingLeft: "4px",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-    }),
-
-    // 🔥 Show ONLY the flag when selected
-    singleValue: (base) => ({
-      ...base,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 0,
-      margin: 0,
-    }),
-
-    valueContainer: (base) => ({
-      ...base,
-      padding: 0,
-      margin: 0,
-    }),
-
-    indicatorsContainer: (base) => ({
-      ...base,
-      padding: 0,
-      margin: 0,
-    }),
-
-    dropdownIndicator: (base) => ({
-      ...base,
-      padding: 2,
-    }),
-
-    menu: (base) => ({
-      ...base,
-      zIndex: 9999,
-      width: "250px", // Bigger dropdown area for clarity
-    }),
-
-    // Dropdown item style
-    option: (base, state) => ({
-      ...base,
-      display: "flex",
-      alignItems: "center",
-      gap: "10px",
-      padding: "10px 12px",
-      backgroundColor: state.isFocused ? "#f1f1f1" : "white",
-      color: "black",
-    }),
-    
-  }}
-  formatOptionLabel={(option, { context }) =>
-    context === "value" ? option.icon : option.label
-  }
+         <PhoneInput
+          defaultCountry="ng"
+          value={phoneNumber}
+          onChange={(phoneNumber)=> setPhoneNumber(phoneNumber)}
+          inputProps={{
+            id:'phone',
+            name:'phone',
+            required: true,
+          }}
 />
-
-          <input
+          {/* <input
             type="tel"
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
@@ -238,7 +172,7 @@ useEffect(() => {
             style={{ flex: 1, marginLeft: '10px' }}
             required
             className={styles.input2}
-          />
+          /> */}
         </div>
 
         <label className={styles.label}>Password</label>
